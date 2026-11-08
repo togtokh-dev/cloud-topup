@@ -98,7 +98,7 @@ export const PRODUCT_ITEMS = async (
       }
     );
 
-    if (res?.success && Array.isArray(res.data)) {
+    if (res?.success && res.data) {
       return { success: true, message: res.message, data: res.data };
     }
 

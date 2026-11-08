@@ -22,6 +22,22 @@ import type {
   OrderVerifyT
 } from "./types";
 
+/* re-export public types */
+export type {
+  ChargeTemplateT,
+  ItemT,
+  ProductT,
+  GroupT,
+  RegionT,
+  ProductAddItemT,
+  CardT,
+  OrderT,
+  AccountT,
+  OrderVerifyT,
+  OrderVerifyResT,
+  OrderListFilterT
+} from "./types";
+
 export interface CloudTopupConfig {
   HOST: string;
   API_KEY: string;

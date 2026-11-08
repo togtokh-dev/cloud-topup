@@ -62,7 +62,7 @@ async function StartTest() {
 
   /* ----------------------------- ACCOUNT ----------------------------- */
   console.log("====== 🏦 ACCOUNT LIST ======");
-  const accounts = await cloud.account.list();
+  const accounts = await cloud.account.info();
   console.log(accounts);
 
   /* ----------------------------- ORDER ----------------------------- */
