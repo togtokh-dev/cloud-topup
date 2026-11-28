@@ -154,13 +154,55 @@ const created = await cloud.order.create({
   buy_num: 1,
   callback: "<YOUR_CALLBACK_URL>",
   order_id: `REF-${Date.now()}`,
-  info: {}
+  info: { charge_account: "<PLAYER_ID>" } // fields from the item's charge_template
 });
 
-if (created.success) {
-  console.log("order:", created.data);
+if (created.success && created.data) {
+  if (created.data.status === "success") {
+    console.log("delivered:", created.data.cards);
+  } else if (created.data.status === "pending") {
+    // manual top-up / pre-order: the final result arrives at your callback URL
+    console.log("queued:", created.data.queue);
+  }
 }
 ```
+
+## Order lifecycle and callbacks
+
+`order.create` charges your wallet and returns the order immediately. Most orders come back as
+`success` straight away (direct top-ups and gift card codes in stock), but some finish **later**:
+
+| Case | How to recognise it | Response from `create` | Final result |
+| ---- | ------------------- | ---------------------- | ------------ |
+| Instant | — | `status: "success"` (codes in `cards`) | — |
+| **Manual top-up**: an operator tops up the game by hand | `item_type: "Direct charging"`; `order.verify` does not look up the account | `status: "pending"`, `queue: "manual"` | `success` with `fulfill_ref` (transaction ID / receipt URL), or `refund` |
+| **Pre-order gift card**: codes are out of stock | item has `pre_order: true` | `status: "pending"`, `queue: "pre-order"` | `success` with `cards` once new codes arrive (oldest order first), or `refund` |
+
+The final status is POSTed to your `callback` URL as an `OrderCallbackT` body:
+
+```ts
+import type { OrderCallbackT } from "cloudhub-topup";
+
+// e.g. Express
+app.post("/topup/hook", express.json(), async (req, res) => {
+  const cb = req.body as OrderCallbackT; // { id, order_id, user_order_id, status }
+  res.sendStatus(200);
+
+  // Always re-read the order instead of trusting the callback body
+  const order = await cloud.order.details(cb.id);
+  if (order.data?.status === "success") {
+    // deliver order.data.cards (gift card) or mark the top-up as done
+  } else if (order.data?.status === "refund" || order.data?.status === "failed") {
+    // the amount went back to your wallet; reason in order.data.failed_desc
+  }
+});
+```
+
+Things to keep in mind:
+
+- **Treat `pending` as "in progress", not as a failure.** Show your customer something like "Processing, you will be notified".
+- For manual top-up items, `info.charge_account` (the player ID) is **required**. Without it the order is rejected before your wallet is charged. Ask the customer to double-check the ID, because it cannot be validated in advance.
+- If your callback endpoint is unreachable, poll `order.details(id)` for orders that are still `pending`.
 
 ## Example: list orders with a filter
 
@@ -174,7 +216,11 @@ if (orders.success && orders.data) {
 ## Exported types
 
 The following types are exported from the package for use in your own code:
-`GroupT`, `ItemT`, `ProductT`, `ProductAddItemT`, `RegionT`, `AccountT`, `OrderT`, `CardT`, `ChargeTemplateT`, `OrderVerifyT`, `OrderVerifyResT`, `OrderListFilterT`.
+`GroupT`, `ItemT`, `ProductT`, `ProductAddItemT`, `RegionT`, `AccountT`, `OrderT`, `OrderStatusT`, `OrderQueueT`, `OrderCallbackT`, `CardT`, `ChargeTemplateT`, `OrderVerifyT`, `OrderVerifyResT`, `OrderListFilterT`.
+
+## Changelog
+
+- **0.0.9**: Adds `ItemT.pre_order` and `OrderT.queue`, `fulfill_ref`, `fulfill_note` and `merchant_id`. Adds the `OrderStatusT`, `OrderQueueT` and `OrderCallbackT` types. Documents manual top-up and pre-order orders, which can return `pending` and finish later via callback.
 
 Also exported: the `CloudTopup` class (default and named), the `CloudTopupConfig` interface, and the helpers `parseErr`, `queryparam` and `logAxios`.
 

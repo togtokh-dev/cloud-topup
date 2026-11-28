@@ -20,7 +20,13 @@ export type ItemT = {
   price: number;
   currency: "MNT";
   active: boolean;
+  /** Захиалах боломжтой эсэх. Pre-order item код дууссан ч `true` хэвээр. */
   stock: boolean;
+  /**
+   * Gift card item код дууссан үед захиалга хүлээлгэнд (pre-order) орох эсэх.
+   * `true` бол захиалга `pending` + `queue: "pre-order"` болж, код ормогц callback-аар `success` ирнэ.
+   */
+  pre_order?: boolean;
   charge_template: ChargeTemplateT[];
 };
 export type ProductT = {
@@ -51,18 +57,32 @@ export type CardT = {
   card_pwd: string;
   card_deadline: string;
 };
+export type OrderStatusT =
+  | "created"
+  | "paid"
+  | "pending"
+  | "success"
+  | "failed"
+  | "refund"
+  | "payment-failed";
+/**
+ * Admin-ий гар ажиллагааг хүлээж буй захиалга:
+ * - `manual`    — тоглоомд гараар цэнэглэнэ (success үед `fulfill_ref` бөглөгдөнө)
+ * - `pre-order` — gift card код дууссан, шинэ код орж ирэхийг хүлээж байна
+ */
+export type OrderQueueT = "manual" | "pre-order";
 export type OrderT = {
   id: string;
   order_id: string;
   user_order_id: string;
-  status:
-    | "created"
-    | "paid"
-    | "pending"
-    | "success"
-    | "failed"
-    | "refund"
-    | "payment-failed";
+  merchant_id?: string;
+  status: OrderStatusT;
+  /** `manual` / `pre-order` үед `status` = "pending", үр дүн callback-аар ирнэ */
+  queue?: OrderQueueT | null;
+  /** Гараар цэнэглэсэн гүйлгээний ID / баримтын URL */
+  fulfill_ref?: string | null;
+  /** Admin-ий тэмдэглэл эсвэл буцаасан шалтгаан */
+  fulfill_note?: string | null;
   item_id: string;
   buy_num: number;
   amount: number;
@@ -113,12 +133,14 @@ export type OrderVerifyResT = {
 export type OrderListFilterT = {
   page?: string;
   limit?: string;
-  status?:
-    | "created"
-    | "paid"
-    | "pending"
-    | "success"
-    | "failed"
-    | "refund"
-    | "payment-failed";
+  status?: OrderStatusT;
+};
+/** `callback` URL руу POST-оор ирэх body */
+export type OrderCallbackT = {
+  /** Topup захиалгын UUID — `order.details(id)`-аар дэлгэрэнгүйг авна */
+  id: string;
+  order_id: string;
+  /** Таны илгээсэн `order_id` */
+  user_order_id: string;
+  status: OrderStatusT;
 };

@@ -1,6 +1,6 @@
 {
   "name": "cloudhub-topup",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "TypeScript/JavaScript SDK client for the CloudHub TopUp public REST API (groups, items, products, regions, account, and orders)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

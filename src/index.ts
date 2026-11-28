@@ -35,7 +35,10 @@ export type {
   AccountT,
   OrderVerifyT,
   OrderVerifyResT,
-  OrderListFilterT
+  OrderListFilterT,
+  OrderStatusT,
+  OrderQueueT,
+  OrderCallbackT
 } from "./types";
 
 export interface CloudTopupConfig {
