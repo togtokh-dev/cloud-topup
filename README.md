@@ -1,5 +1,6 @@
 # cloudhub-topup
 
+1
 TypeScript/JavaScript SDK client for the **CloudHub TopUp public REST API** — browse groups, items, products and regions, read your account balance, and verify, list, inspect and create top-up orders.
 
 All requests are authenticated with an API key sent as the `x-api-key` header, and every method resolves to a plain `{ success, message, data }` result (it never throws on HTTP errors — failures come back with `success: false`).
@@ -23,9 +24,9 @@ yarn add cloudhub-topup
 import { CloudTopup } from "cloudhub-topup";
 
 const cloud = new CloudTopup({
-  HOST: "<YOUR_API_HOST>",   // e.g. https://api-staging.cloudhub.mn
+  HOST: "<YOUR_API_HOST>", // e.g. https://api-staging.cloudhub.mn
   API_KEY: "<YOUR_API_KEY>",
-  LOGGER: false              // optional, default false
+  LOGGER: false // optional, default false
 });
 
 async function main() {
@@ -63,10 +64,10 @@ main();
 
 `new CloudTopup(config)` accepts:
 
-| Field     | Type      | Required | Description                                   |
-| --------- | --------- | -------- | --------------------------------------------- |
-| `HOST`    | `string`  | yes      | API host, without a trailing slash.           |
-| `API_KEY` | `string`  | yes      | Sent as the `x-api-key` header on every call. |
+| Field     | Type      | Required | Description                                               |
+| --------- | --------- | -------- | --------------------------------------------------------- |
+| `HOST`    | `string`  | yes      | API host, without a trailing slash.                       |
+| `API_KEY` | `string`  | yes      | Sent as the `x-api-key` header on every call.             |
 | `LOGGER`  | `boolean` | no       | When `true`, logs each request/response. Default `false`. |
 
 ## Result shape
@@ -90,37 +91,37 @@ The instance exposes six namespaces: `group`, `item`, `product`, `region`, `acco
 ### group
 
 ```ts
-cloud.group.list();            // data?: GroupT[]
-cloud.group.info(group_id);    // group_id: string -> data?: GroupT
+cloud.group.list(); // data?: GroupT[]
+cloud.group.info(group_id); // group_id: string -> data?: GroupT
 ```
 
 ### item
 
 ```ts
-cloud.item.list();             // data?: ItemT[]
-cloud.item.info(item_id);      // item_id: string -> data?: ItemT
-cloud.item.products(item_id);  // item_id: string -> data?: ItemT[]
+cloud.item.list(); // data?: ItemT[]
+cloud.item.info(item_id); // item_id: string -> data?: ItemT
+cloud.item.products(item_id); // item_id: string -> data?: ItemT[]
 ```
 
 ### product
 
 ```ts
-cloud.product.list();                  // data?: ProductT[]
-cloud.product.info(product_id);        // product_id: string | number -> data?: ProductT
+cloud.product.list(); // data?: ProductT[]
+cloud.product.info(product_id); // product_id: string | number -> data?: ProductT
 cloud.product.info_add_items(product_id); // product_id: string | number -> data: ProductAddItemT | null
 ```
 
 ### region
 
 ```ts
-cloud.region.list();            // data?: RegionT[]
-cloud.region.info(region_id);   // region_id: string -> data?: RegionT
+cloud.region.list(); // data?: RegionT[]
+cloud.region.info(region_id); // region_id: string -> data?: RegionT
 ```
 
 ### account
 
 ```ts
-cloud.account.info();           // data: AccountT | null
+cloud.account.info(); // data: AccountT | null
 ```
 
 ### order
@@ -172,11 +173,11 @@ if (created.success && created.data) {
 `order.create` charges your wallet and returns the order immediately. Most orders come back as
 `success` straight away (direct top-ups and gift card codes in stock), but some finish **later**:
 
-| Case | How to recognise it | Response from `create` | Final result |
-| ---- | ------------------- | ---------------------- | ------------ |
-| Instant | — | `status: "success"` (codes in `cards`) | — |
-| **Manual top-up**: an operator tops up the game by hand | `item_type: "Direct charging"`; `order.verify` does not look up the account | `status: "pending"`, `queue: "manual"` | `success` with `fulfill_ref` (transaction ID / receipt URL), or `refund` |
-| **Pre-order gift card**: codes are out of stock | item has `pre_order: true` | `status: "pending"`, `queue: "pre-order"` | `success` with `cards` once new codes arrive (oldest order first), or `refund` |
+| Case                                                    | How to recognise it                                                         | Response from `create`                    | Final result                                                                   |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
+| Instant                                                 | —                                                                           | `status: "success"` (codes in `cards`)    | —                                                                              |
+| **Manual top-up**: an operator tops up the game by hand | `item_type: "Direct charging"`; `order.verify` does not look up the account | `status: "pending"`, `queue: "manual"`    | `success` with `fulfill_ref` (transaction ID / receipt URL), or `refund`       |
+| **Pre-order gift card**: codes are out of stock         | item has `pre_order: true`                                                  | `status: "pending"`, `queue: "pre-order"` | `success` with `cards` once new codes arrive (oldest order first), or `refund` |
 
 The final status is POSTed to your `callback` URL as an `OrderCallbackT` body:
 
@@ -192,7 +193,10 @@ app.post("/topup/hook", express.json(), async (req, res) => {
   const order = await cloud.order.details(cb.id);
   if (order.data?.status === "success") {
     // deliver order.data.cards (gift card) or mark the top-up as done
-  } else if (order.data?.status === "refund" || order.data?.status === "failed") {
+  } else if (
+    order.data?.status === "refund" ||
+    order.data?.status === "failed"
+  ) {
     // the amount went back to your wallet; reason in order.data.failed_desc
   }
 });
@@ -207,7 +211,11 @@ Things to keep in mind:
 ## Example: list orders with a filter
 
 ```ts
-const orders = await cloud.order.list({ page: "1", limit: "20", status: "success" });
+const orders = await cloud.order.list({
+  page: "1",
+  limit: "20",
+  status: "success"
+});
 if (orders.success && orders.data) {
   console.log(orders.data.orders, orders.data.total);
 }
