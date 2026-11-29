@@ -27,6 +27,17 @@ export type ItemT = {
    * `true` бол захиалга `pending` + `queue: "pre-order"` болж, код ормогц callback-аар `success` ирнэ.
    */
   pre_order?: boolean;
+  /**
+   * Бодит нөөц. Gift card item-д ашиглаагүй код байгаа эсэх (`stock` нь pre-order item дээр
+   * код дууссан ч `true` хэвээр тул үүгээр ялгана). `pre_order && in_stock === false` бол
+   * захиалга одоо pre-order хүлээлгэнд орно. Бусад item-д `stock`-тэй ижил.
+   */
+  in_stock?: boolean;
+  /**
+   * Admin гараар цэнэглэдэг item. Захиалга `pending` + `queue: "manual"` болж, ихэвчлэн
+   * 24 цагийн дотор биелнэ — хэрэглэгчид худалдан авахаас өмнө анхааруулахад ашиглана.
+   */
+  manual?: boolean;
   charge_template: ChargeTemplateT[];
 };
 export type ProductT = {

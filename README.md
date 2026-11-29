@@ -26,7 +26,7 @@ import { CloudTopup } from "cloudhub-topup";
 const cloud = new CloudTopup({
   HOST: "<YOUR_API_HOST>", // e.g. https://api-staging.cloudhub.mn
   API_KEY: "<YOUR_API_KEY>",
-  LOGGER: false // optional, default false
+  LOGGER: false, // optional, default false
 });
 
 async function main() {
@@ -49,7 +49,7 @@ const { CloudTopup } = require("cloudhub-topup");
 const cloud = new CloudTopup({
   HOST: "<YOUR_API_HOST>",
   API_KEY: "<YOUR_API_KEY>",
-  LOGGER: false
+  LOGGER: false,
 });
 
 async function main() {
@@ -155,7 +155,7 @@ const created = await cloud.order.create({
   buy_num: 1,
   callback: "<YOUR_CALLBACK_URL>",
   order_id: `REF-${Date.now()}`,
-  info: { charge_account: "<PLAYER_ID>" } // fields from the item's charge_template
+  info: { charge_account: "<PLAYER_ID>" }, // fields from the item's charge_template
 });
 
 if (created.success && created.data) {
@@ -173,11 +173,11 @@ if (created.success && created.data) {
 `order.create` charges your wallet and returns the order immediately. Most orders come back as
 `success` straight away (direct top-ups and gift card codes in stock), but some finish **later**:
 
-| Case                                                    | How to recognise it                                                         | Response from `create`                    | Final result                                                                   |
-| ------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
-| Instant                                                 | —                                                                           | `status: "success"` (codes in `cards`)    | —                                                                              |
-| **Manual top-up**: an operator tops up the game by hand | `item_type: "Direct charging"`; `order.verify` does not look up the account | `status: "pending"`, `queue: "manual"`    | `success` with `fulfill_ref` (transaction ID / receipt URL), or `refund`       |
-| **Pre-order gift card**: codes are out of stock         | item has `pre_order: true`                                                  | `status: "pending"`, `queue: "pre-order"` | `success` with `cards` once new codes arrive (oldest order first), or `refund` |
+| Case                                                    | How to recognise it                                                  | Response from `create`                    | Final result                                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
+| Instant                                                 | —                                                                    | `status: "success"` (codes in `cards`)    | —                                                                              |
+| **Manual top-up**: an operator tops up the game by hand | item has `manual: true`; `order.verify` does not look up the account | `status: "pending"`, `queue: "manual"`    | `success` with `fulfill_ref` (transaction ID / receipt URL), or `refund`       |
+| **Pre-order gift card**: codes are out of stock         | item has `pre_order: true` and `in_stock: false`                     | `status: "pending"`, `queue: "pre-order"` | `success` with `cards` once new codes arrive (oldest order first), or `refund` |
 
 The final status is POSTed to your `callback` URL as an `OrderCallbackT` body:
 
@@ -214,7 +214,7 @@ Things to keep in mind:
 const orders = await cloud.order.list({
   page: "1",
   limit: "20",
-  status: "success"
+  status: "success",
 });
 if (orders.success && orders.data) {
   console.log(orders.data.orders, orders.data.total);
@@ -228,6 +228,7 @@ The following types are exported from the package for use in your own code:
 
 ## Changelog
 
+- **0.0.10**: Adds `ItemT.in_stock` (real code availability — a pre-order item keeps `stock: true` even when out of codes) and `ItemT.manual` (manually topped-up item, usually fulfilled within 24 hours). Returned by `item.list`, `item.info`, `item.products` and the items of `product.info_add_items`. Use them to show “Pre-order” only when `pre_order && in_stock === false`, and to warn customers before buying a manual item.
 - **0.0.9**: Adds `ItemT.pre_order` and `OrderT.queue`, `fulfill_ref`, `fulfill_note` and `merchant_id`. Adds the `OrderStatusT`, `OrderQueueT` and `OrderCallbackT` types. Documents manual top-up and pre-order orders, which can return `pending` and finish later via callback.
 
 Also exported: the `CloudTopup` class (default and named), the `CloudTopupConfig` interface, and the helpers `parseErr`, `queryparam` and `logAxios`.
