@@ -4,7 +4,7 @@ import { logAxios, parseErr } from "."; // structure-даа тааруулж "."
 import type { AccountT } from "./types";
 
 /* ----------------------------- GET /account ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/account' --header 'x-api-key: ...'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/account' --header 'x-api-key: ...'
 export const ACCOUNT_INFO = async (
   HOST: string,
   API_KEY: string,

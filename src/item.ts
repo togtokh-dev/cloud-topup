@@ -4,7 +4,7 @@ import { logAxios, parseErr } from "."; // structure-даа тааруулж "."
 import type { ItemT } from "./types";
 
 /* ----------------------------- GET /item ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/item' --header 'x-api-key: ...'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/item' --header 'x-api-key: ...'
 export const ITEM_LIST = async (
   HOST: string,
   API_KEY: string,
@@ -37,7 +37,7 @@ export const ITEM_LIST = async (
 };
 
 /* ----------------------------- GET /item/:id ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/item/78979877'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/item/78979877'
 export const ITEM_INFO = async (
   HOST: string,
   API_KEY: string,
@@ -71,7 +71,7 @@ export const ITEM_INFO = async (
 };
 
 /* ----------------------------- GET /item/:id/product ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/item/2/product'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/item/2/product'
 export const ITEM_PRODUCTS = async (
   HOST: string,
   API_KEY: string,

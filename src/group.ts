@@ -4,7 +4,7 @@ import { logAxios, parseErr } from "."; // <-- хэрвээ танай structure
 import type { GroupT } from "./types"; // <-- type-уудаа types.ts дээрээ нэмнэ
 
 /* ----------------------------- GET /group ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/group' --header 'x-api-key: ...'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/group' --header 'x-api-key: ...'
 export const GROUP_LIST = async (
   HOST: string,
   API_KEY: string,
@@ -37,7 +37,7 @@ export const GROUP_LIST = async (
 };
 
 /* ----------------------------- GET /group/:id ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/group/ROBLOX_CODE' --header 'x-api-key: ...'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/group/ROBLOX_CODE' --header 'x-api-key: ...'
 export const GROUP_INFO = async (
   HOST: string,
   API_KEY: string,

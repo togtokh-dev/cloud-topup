@@ -4,7 +4,7 @@ import { logAxios, parseErr } from "."; // structure-даа тааруулж "."
 import type { RegionT } from "./types";
 
 /* ----------------------------- GET /region ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/region'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/region'
 export const REGION_LIST = async (
   HOST: string,
   API_KEY: string,
@@ -37,7 +37,7 @@ export const REGION_LIST = async (
 };
 
 /* ----------------------------- GET /region/:id ----------------------------- */
-// curl --location 'https://api-staging.cloudhub.mn/topup/v1/public/region/ROBLOX_CODE'
+// curl --location 'https://staging-api.cloudhub.mn/topup/v1/public/region/ROBLOX_CODE'
 export const REGION_INFO = async (
   HOST: string,
   API_KEY: string,

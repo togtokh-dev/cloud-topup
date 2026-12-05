@@ -6,7 +6,7 @@ TypeScript/JavaScript SDK client for the **CloudHub TopUp public REST API** — 
 All requests are authenticated with an API key sent as the `x-api-key` header, and every method resolves to a plain `{ success, message, data }` result (it never throws on HTTP errors — failures come back with `success: false`).
 
 > API base path: `{HOST}/topup/v1/public/...`
-> Example host (staging): `https://api-staging.cloudhub.mn`
+> Example host (staging): `https://staging-api.cloudhub.mn`
 
 ## Installation
 
@@ -24,7 +24,7 @@ yarn add cloudhub-topup
 import { CloudTopup } from "cloudhub-topup";
 
 const cloud = new CloudTopup({
-  HOST: "<YOUR_API_HOST>", // e.g. https://api-staging.cloudhub.mn
+  HOST: "<YOUR_API_HOST>", // e.g. https://staging-api.cloudhub.mn
   API_KEY: "<YOUR_API_KEY>",
   LOGGER: false, // optional, default false
 });

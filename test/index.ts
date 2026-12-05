@@ -3,7 +3,7 @@ import { CloudTopup } from "../src/index";
 
 async function StartTest() {
   const cloud = new CloudTopup({
-    HOST: "https://api-staging.cloudhub.mn",
+    HOST: "https://staging-api.cloudhub.mn",
     API_KEY: "YOUR_API_KEY",
     LOGGER: true // 👈 log хармаар бол true
   });
@@ -87,7 +87,7 @@ async function StartTest() {
   const create = await cloud.order.create({
     item_id: itemId,
     buy_num: 1,
-    callback: "https://api-staging.cloudhub.mn/topup/main/v1/order/callback",
+    callback: "https://staging-api.cloudhub.mn/topup/main/v1/order/callback",
     order_id: `TEST-${Date.now()}`,
     info: {}
   });
